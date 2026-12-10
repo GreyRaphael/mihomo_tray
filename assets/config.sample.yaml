@@ -6,20 +6,13 @@ mixed-port: 2080
 allow-lan: true
 ipv6: true
 mode: rule
-log-level: info
+log-level: warning
 external-controller: 127.0.0.1:9090
-
-geodata-mode: false
-geo-auto-update: true
-geo-update-interval: 24
-geox-url:
-  mmdb: https://github.com/Loyalsoldier/geoip/releases/latest/download/Country.mmdb
 
 dns:
   enable: true
   ipv6: true
   enhanced-mode: fake-ip
-  fake-ip-range: 198.18.0.1/16
   fake-ip-filter:
     - "*.lan"
     - "*.local"
@@ -28,19 +21,9 @@ dns:
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
-  direct-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-  proxy-server-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
   nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
-  nameserver-policy:
-    "rule-set:private,cn":
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
 
 sniffer:
   enable: true
@@ -98,6 +81,16 @@ proxy-groups:
     type: select
     include-all-proxies: true
     exclude-filter: "HK|MO|CN"
+  - name: 🟡Binance
+    type: fallback
+    proxies:
+      - DIRECT
+    url: https://fapi.binance.com/fapi/v1/ping
+    interval: 300
+    timeout: 3000
+    lazy: false
+    max-failed-times: 3
+    exclude-filter: "(?i)US|SG|UK|GB|CA|HK|MO|CN|NL"
 
 rule-providers:
   private:
@@ -107,12 +100,12 @@ rule-providers:
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
     path: ./rules/private.mrs
     interval: 86400
-  category-ads:
+  private-ip:
     type: http
-    behavior: domain
+    behavior: ipcidr
     format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads.mrs
-    path: ./rules/category-ads.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
+    path: ./rules/private-ip.mrs
     interval: 86400
   cn:
     type: http
@@ -120,6 +113,13 @@ rule-providers:
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
     path: ./rules/cn.mrs
+    interval: 86400
+  cn-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    path: ./rules/cn-ip.mrs
     interval: 86400
   ai:
     type: http
@@ -145,11 +145,10 @@ rule-providers:
 
 rules:
   - RULE-SET,private,DIRECT
-  - GEOIP,LAN,DIRECT,no-resolve
-  - RULE-SET,category-ads,REJECT
+  - RULE-SET,private-ip,DIRECT,no-resolve
   - RULE-SET,cn,DIRECT
   - RULE-SET,ai,🤖AI
   - RULE-SET,google,🤖AI
-  - RULE-SET,binance,🚑Fallback
-  - GEOIP,CN,DIRECT,no-resolve
+  - RULE-SET,binance,🟡Binance
+  - RULE-SET,cn-ip,DIRECT,no-resolve
   - MATCH,🚀Proxy

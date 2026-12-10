@@ -463,10 +463,20 @@ fn sync_active_profile(root_map: &Mapping, managed_names: &[String], active: Opt
 
         let is_standard_group = matches!(
             name.as_str(),
-            "Proxy" | "🚀Proxy" | "Auto" | "⚡Auto" | "Fallback" | "🚑Fallback" | "🤖AI"
+            "Proxy"
+                | "🚀Proxy"
+                | "Auto"
+                | "⚡Auto"
+                | "Fallback"
+                | "🚑Fallback"
+                | "🤖AI"
+                | "Binance"
+                | "🟡Binance"
         );
-        let is_auto_select = matches!(name.as_str(), "Auto" | "⚡Auto" | "Fallback" | "🚑Fallback")
-            && matches!(kind.as_str(), "url-test" | "fallback");
+        let is_auto_select = matches!(
+            name.as_str(),
+            "Auto" | "⚡Auto" | "Fallback" | "🚑Fallback" | "Binance" | "🟡Binance"
+        ) && matches!(kind.as_str(), "url-test" | "fallback");
         let has_include_all =
             scalar_str(group_map, "include-all").is_some_and(|v| v.eq_ignore_ascii_case("true"));
         let uses_managed = group_map.get_sequence("use").is_some_and(|seq| {
@@ -636,13 +646,13 @@ external-ui: ./ui
         assert_eq!(sub["path"].as_str(), Some("./providers/subscription.yaml"));
 
         let groups = root["proxy-groups"].as_sequence().unwrap();
-        for name in ["🚀Proxy", "⚡Auto", "🚑Fallback", "🤖AI"] {
+        for name in ["🚀Proxy", "⚡Auto", "🚑Fallback", "🤖AI", "🟡Binance"] {
             let group = groups
                 .iter()
                 .find(|g| g["name"].as_str() == Some(name))
                 .unwrap();
             assert_eq!(group["use"][0].as_str(), Some("subscription"));
-            if matches!(name, "⚡Auto" | "🚑Fallback") {
+            if matches!(name, "⚡Auto" | "🚑Fallback" | "🟡Binance") {
                 assert!(group.get("proxies").is_none());
             }
         }
@@ -660,7 +670,24 @@ external-ui: ./ui
             proxy_entries,
             vec!["⚡Auto", "🚑Fallback", "Local_HTTP_1080", "DIRECT"]
         );
+        assert!(root["rule-providers"].get("category-ads").is_none());
         assert_eq!(root["rule-providers"]["cn"]["format"].as_str(), Some("mrs"));
+        assert_eq!(
+            root["rule-providers"]["private-ip"]["format"].as_str(),
+            Some("mrs")
+        );
+        assert_eq!(
+            root["rule-providers"]["private-ip"]["behavior"].as_str(),
+            Some("ipcidr")
+        );
+        assert_eq!(
+            root["rule-providers"]["cn-ip"]["format"].as_str(),
+            Some("mrs")
+        );
+        assert_eq!(
+            root["rule-providers"]["cn-ip"]["behavior"].as_str(),
+            Some("ipcidr")
+        );
         assert_eq!(
             root["rule-providers"]["binance"]["format"].as_str(),
             Some("mrs")
@@ -786,7 +813,7 @@ proxy-providers:
             root["proxy-providers"]["Backup US"]["health-check"]["enable"].as_bool(),
             Some(true)
         );
-        for gname in ["🚀Proxy", "⚡Auto", "🚑Fallback", "🤖AI"] {
+        for gname in ["🚀Proxy", "⚡Auto", "🚑Fallback", "🤖AI", "🟡Binance"] {
             let group = root["proxy-groups"]
                 .as_sequence()
                 .unwrap()
@@ -839,7 +866,7 @@ proxy-providers:
         let after_empty: Value =
             serde_yaml_ng::from_str(&std::fs::read_to_string(&cfg).unwrap()).unwrap();
         assert!(after_empty.get("proxy-providers").is_none());
-        for gname in ["⚡Auto", "🚑Fallback"] {
+        for gname in ["⚡Auto", "🚑Fallback", "🟡Binance"] {
             let group = after_empty["proxy-groups"]
                 .as_sequence()
                 .unwrap()

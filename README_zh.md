@@ -17,7 +17,7 @@
 - **免安装、无服务、按需 TUN 提权**：绝不注册 Windows Service；日常以普通权限启动内核，仅在启用 TUN 模式且需要管理员权限时，通过隐藏自身 UAC 辅助进程（`--elevate-start` / `--elevate-stop`）拉起提权内核。
 - **多订阅共享模板**：通过 `Profiles` 子菜单管理多个订阅（全部保存在 `config/config.yaml` 的 `proxy-providers` 中，缓存分别存于 `./config/providers/<name>.yaml`），共用一套 `config.yaml` 规则模板；点击即可利用本地缓存秒切且互斥生效，支持单订阅独立更新（带结果弹窗）与二次确认删除。
 - **跨重启状态持久化**：在 `./config/.tray-state.json` 中记住退出前的 **`System Proxy`、代理模式、TUN 模式**状态；退出时清理系统代理避免断网，下次启动或点击 `More -> Restart Application` 后自动恢复。
-- **低内存开箱即用 Release 便携包**：GitHub Releases 自动打包 `mihomo-tray.exe`（内嵌可执行文件图标）、最新 `mihomo-windows-amd64-v3` 内核、最新 `zashboard`（`dist-no-fonts`）、默认 `config/config.yaml`、`Country.mmdb` 以及轻量化 `.mrs` 二进制规则集（`./config/rules/*.mrs`）。
+- **低内存开箱即用 Release 便携包**：GitHub Releases 自动打包 `mihomo-tray.exe`（内嵌可执行文件图标）、最新 `mihomo-windows-amd64-v3` 内核、最新 `zashboard`（`dist-no-fonts`）、默认 `config/config.yaml` 以及轻量化 `.mrs` 二进制规则集（`./config/rules/*.mrs`，纯 geosite/geoip 规则集，无需加载 `Country.mmdb`）。
 - **按需菜单刷新与纯代码双轴图标**：
   - 托盘图标由代码实时生成 32x32 RGBA 图像：外圈代表运行状态（蓝 = TUN、橙 = 系统代理、绿 = 运行中、灰 = 未运行/控制器不可达），中心点代表代理模式（浅白 = Rule、红 = Global、深灰 = Direct）；
   - 菜单仅在可见内容或组内节点延迟变化时按指纹重建，并具备菜单展开防打断保护（悬停浏览不会自动消失），支持节点延迟展示与快慢排序、超长列表分页（`groups.page_size`）、测速、解除固定、订阅刷新等操作。

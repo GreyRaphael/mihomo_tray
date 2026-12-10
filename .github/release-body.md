@@ -9,15 +9,17 @@ Windows 10/11 平台下**开箱即用、100% 绿色便携（Portable）** 的 [m
 - **托盘主程序**：`mihomo-tray.exe`（已嵌入应用图标与 DPI 清单）
 - **mihomo 内核**：`core/mihomo-windows-amd64-v3.exe`（`{{MIHOMO_TAG}}`）
 - **WebUI 面板**：`ui/`（`Zephyruso/zashboard` `{{ZASHBOARD_TAG}}` `dist-no-fonts`）
-- **默认配置与轻量化分流数据**：`config/config.yaml` + `Country.mmdb` + `rules/*.mrs`（`private` / `category-ads` / `cn` / `category-ai-!cn` / `binance` 二进制 `.mrs` 规则集，支持 24h 自动更新且大幅降低内存与安装包体积）
+- **默认配置与轻量化分流数据**：`config/config.yaml` + `rules/*.mrs`（`private` / `private-ip` / `cn` / `cn-ip` / `category-ai-!cn` / `google` / `binance` 二进制 `.mrs` 规则集，无需 `Country.mmdb` 与 `category-ads`，支持 24h 自动更新且大幅降低内存与安装包体积）
 
 ### 本次更新（{{TAG}}）
 
-- **`Profiles -> Copy URL` 订阅链接预览与一键复制**：
-  - 在 `Profiles` 子菜单中新增 **`Copy URL`** 二级菜单，悬停即可预览每个订阅的链接，点击直接复制完整订阅地址到剪贴板（写入失败时弹窗提示）。
-- **默认配置与菜单文案微调**：
-  - 将默认模板 `config.yaml` 中的 `mixed-port` 由 `7890` 调整为 `2080`，减少常见代理端口冲突；
-  - 托盘 `More` 子菜单中的开机自启项精简更名为 **`Auto Launch`**（沿用 v0.5.0 多订阅共享模板、手写原生 Win32 弹窗与 System Proxy / TUN 互斥切换特性）。
+- **默认规则与分组增强**：
+  - 新增 **`🟡Binance`** 独立 `fallback` 分组（按 `fapi.binance.com/fapi/v1/ping` 健康检查并自动排除受限地区节点，支持多订阅自动挂载与占位恢复），`binance` 规则直连该分组；
+  - 新增 `google` 二进制 `.mrs` 规则集并指向 **`🤖AI`** 分组。
+- **默认配置轻量化与内存优化**：
+  - 移除超大广告规则集 `category-ads.mrs`；
+  - 用轻量化 `geoip/private.mrs`（`private-ip`）与 `geoip/cn.mrs`（`cn-ip`）替换 `Country.mmdb` 及 `GEOIP` 规则，启动不再加载 GeoIP 库；
+  - 将默认日志级别调整为 `log-level: warning`，并精简冗余的默认 `geo*` 与重复 `dns` 配置项。
 
 ---
 
